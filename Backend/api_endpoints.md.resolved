@@ -1,0 +1,82 @@
+# API Documentation for Agent Integration
+
+This document outlines all available API endpoints in the TaskFlow system. The Agent (or external module) can use these endpoints to perform actions, assuming it holds the necessary authentication tokens (Admin or Vendedor role).
+
+## Base URL
+All endpoints are relative to `/api`.
+Example: `GET /api/admin/products`
+
+## Authentication
+Most endpoints require a Bearer Token in the `Authorization` header.
+- **Login**: `POST /api/auth/login` to obtain a token.
+- **Header**: `Authorization: Bearer <TOKEN>`
+
+---
+
+## 1. Authentication & Security ([AuthController](file:///c:/Users/liamf/Proyectos/TaskFlow-app/backend/src/main/java/com/proyecto/controller/AuthController.java#12-122))
+| Method | Path | Description | Parameters (Body/Query) |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/auth/login` | Login user | Body: `{email, password}` |
+| `POST` | `/auth/registro` | Register new user | Body: `{nombre, email, password}` |
+| `POST` | `/auth/recuperar` | Request password reset | Body: `{email}` |
+| `POST` | `/auth/recuperar/confirmar` | Reset password | Body: `{token, nuevaPassword}` |
+
+## 2. Stock Management (Admin)
+### Core Stock ([StockController](file:///c:/Users/liamf/Proyectos/TaskFlow-app/backend/src/main/java/com/proyecto/controller/StockController.java#11-27))
+Optimized for inventory management and filtering.
+| Method | Path | Description | Parameters |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/admin/stock` | Get filtered stock | `marcaId` (Long), [search](file:///c:/Users/liamf/Proyectos/TaskFlow-app/backend/src/main/java/com/proyecto/controller/ProductController.java#31-37) (String), `alertOnly` (Boolean), `page`, `size` |
+
+### Product CRUD ([AdminController](file:///c:/Users/liamf/Proyectos/TaskFlow-app/backend/src/main/java/com/proyecto/controller/AdminController.java#16-142))
+| Method | Path | Description | Parameters |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/admin/productos` | List products | `page`, `size`, [search](file:///c:/Users/liamf/Proyectos/TaskFlow-app/backend/src/main/java/com/proyecto/controller/ProductController.java#31-37) |
+| `PUT` | `/admin/productos/{id}` | Update product | Body: `ProductDto` |
+| `DELETE`| `/admin/productos/{id}` | Delete product | Path: [id](file:///c:/Users/liamf/Proyectos/TaskFlow-app/backend/src/main/java/com/proyecto/controller/AuthController.java#71-76) |
+| `DELETE`| `/admin/productos/cleanup` | Remove corrupted data | - |
+| `POST` | `/admin/productos/importar`| Import CSV | Form-Data: `file` |
+| `POST` | `/admin/productos/importar-json`| Import JSON | Body: `List<ProductDto>` |
+| `GET` | `/admin/backup` | Download DB Backup | - |
+
+## 3. Documents & Operations ([DocumentController](file:///c:/Users/liamf/Proyectos/TaskFlow-app/backend/src/main/java/com/proyecto/controller/DocumentController.java#14-70))
+For handling prices, stock updates via "documents" (receipts, invoices).
+| Method | Path | Description | Parameters |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/admin/documents` | List documents | - |
+| `POST` | `/admin/documents/upload` | Upload doc for preview | Form-Data: `file`, `tipo` (INGRESO, VENTA, PRECIO, etc.) |
+| `POST` | `/admin/documents/{id}/preview`| Re-preview doc | Form-Data: `file` |
+| `POST` | `/admin/documents/{id}/apply` | Apply document changes | Body: `List<ImpactoDocumentoDto>` |
+| `POST` | `/admin/documents/{id}/cancel` | Cancel/Discard doc | - |
+
+## 4. Sales & Seller Tools ([VendedorController](file:///c:/Users/liamf/Proyectos/TaskFlow-app/backend/src/main/java/com/proyecto/controller/VendedorController.java#11-43), [PedidoController](file:///c:/Users/liamf/Proyectos/TaskFlow-app/backend/src/main/java/com/proyecto/controller/PedidoController.java#8-32))
+| Method | Path | Description | Parameters |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/vendedor/productos` | Quick product search | [search](file:///c:/Users/liamf/Proyectos/TaskFlow-app/backend/src/main/java/com/proyecto/controller/ProductController.java#31-37) (String) |
+| `GET` | `/vendedor/pedidos` | List pending orders | - |
+| `PATCH`| `/vendedor/pedidos/{id}/procesar`| Mark order as done | Path: [id](file:///c:/Users/liamf/Proyectos/TaskFlow-app/backend/src/main/java/com/proyecto/controller/AuthController.java#71-76) |
+| `POST` | `/pedidos` | Create new order | Body: `PedidoDTO` |
+
+## 5. Public / General Product Access ([ProductController](file:///c:/Users/liamf/Proyectos/TaskFlow-app/backend/src/main/java/com/proyecto/controller/ProductController.java#13-48))
+| Method | Path | Description | Parameters |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/products` | Public product list | `page`, `size` |
+| `GET` | `/products/{id}` | Get details | Path: [id](file:///c:/Users/liamf/Proyectos/TaskFlow-app/backend/src/main/java/com/proyecto/controller/AuthController.java#71-76) |
+| `GET` | `/products/search` | Public search | `q` (text) |
+| `GET` | `/products/code/{code}` | Get by Code | Path: [code](file:///c:/Users/liamf/Proyectos/TaskFlow-app/backend/src/main/java/com/proyecto/controller/ProductController.java#43-47) |
+| `GET` | `/products/barcode/{ean}`| Get by Barcode | Path: `ean` |
+
+## 6. Utilities & Dashboard
+| Method | Path | Description | Parameters |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/admin/dashboard` | Main Metrics | - |
+| `GET` | `/admin/dashboard/stats`| Quick Stats (Values) | - |
+| `POST` | `/ocr/scan` | OCR Image Scan | Form-Data: `image` -> Returns `{text}` |
+| `POST` | `/presupuestos/pdf` | Generate PDF | Body: `PresupuestoDto` -> Returns PDF binary |
+
+---
+
+### Agent Integration Notes
+- **To filter stock**: Use `GET /api/admin/stock` with `marcaId` or `alertOnly=true`.
+- **To find items**: Use `GET /api/products/search?q=...` for broad search or `GET /api/products/code/...` for exact match.
+- **To process sales**: Create order via `POST /api/pedidos` and then (if acting as seller) mark processed via `PATCH /api/vendedor/pedidos/...`.

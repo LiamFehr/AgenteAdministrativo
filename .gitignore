@@ -1,0 +1,29 @@
+# Environment variables
+.env
+Backend/agent-backend/.env
+Frontend/.env
+
+# Dependencies
+node_modules/
+venv/
+venv_chatterbox/
+
+# Compiled files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+dist/
+build/
+
+# IDE settings
+.vscode/
+.idea/
+
+# Logs
+logs/
+*.log
+
+# OS generated files
+.DS_Store
+Thumbs.db

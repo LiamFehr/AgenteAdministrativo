@@ -1,0 +1,66 @@
+services:
+  tts-service:
+    build:
+      context: ./Backend/f5-tts-service
+      dockerfile: Dockerfile
+    container_name: agent-tts-service
+    ports:
+      - "8002:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [ gpu ]
+    volumes:
+      - ./Backend/f5-tts-service:/app
+      - audio_data:/app/generated_audio
+    restart: unless-stopped
+
+  agent-backend:
+    build:
+      context: ./Backend/agent-backend
+      dockerfile: Dockerfile
+    container_name: agent-backend
+    ports:
+      - "8001:8001"
+    environment:
+      - TTS_SERVICE_URL=http://tts-service:8000
+      - TASKFLOW_API_URL=http://host.docker.internal:8081/api
+      - TASKFLOW_ADMIN_EMAIL=${TASKFLOW_ADMIN_EMAIL:-admin@taskflow.com}
+      - TASKFLOW_ADMIN_PASS=${TASKFLOW_ADMIN_PASS:-admin123}
+      - GROQ_API_KEY=${GROQ_API_KEY}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - tts-service
+    volumes:
+      - ./Backend/agent-backend:/app
+      - audio_data:/app/generated_audio
+    restart: unless-stopped
+
+  agent-frontend:
+    build:
+      context: ./Frontend
+      dockerfile: Dockerfile
+      target: build
+    container_name: agent-frontend
+    ports:
+      - "3000:5173"
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+    volumes:
+      - ./Frontend:/app
+      - /app/node_modules
+    command: npm run dev
+    depends_on:
+      - agent-backend
+    restart: unless-stopped
+
+volumes:
+  audio_data:

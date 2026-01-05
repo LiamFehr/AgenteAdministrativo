@@ -1,0 +1,6 @@
+INFO:     172.20.0.1:59100 - "OPTIONS /api/v1/chat HTTP/1.1" 200 OK
+2026-01-03 18:09:46,171 - app.api.v1.router - INFO - Received chat request: Hola...
+2026-01-03 18:09:46,789 - httpx - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-01-03 18:09:46,808 - app.core.tts_client - INFO - Sending TTS request to http://tts-service:8000/tts/generate
+2026-01-03 18:09:46,820 - app.core.tts_client - ERROR - Connection error to TTS Service: All connection attempts failed
+INFO:     172.20.0.1:59100 - "POST /api/v1/chat HTTP/1.1" 200 OK

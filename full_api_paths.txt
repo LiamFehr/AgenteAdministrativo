@@ -1,0 +1,39 @@
+Login successful. Token obtained.
+Trying to fetch schema at /openapi.json...
+Failed /openapi.json: 500
+Trying to fetch schema at /v3/api-docs...
+SUCCESS: Found schema at /v3/api-docs
+--- Available Paths ---
+/api/admin/productos/{id}
+/api/presupuestos/pdf
+/api/pedidos
+/api/ocr/scan
+/api/auth/registro
+/api/auth/recuperar
+/api/auth/recuperar/confirmar
+/api/auth/login
+/api/auth/2fa/validar
+/api/auth/2fa/enviar
+/api/admin/productos/importar
+/api/admin/productos/importar-json
+/api/admin/documents/{id}/preview
+/api/admin/documents/{id}/cancel
+/api/admin/documents/{id}/apply
+/api/admin/documents/upload
+/api/vendedor/pedidos/{id}/procesar
+/api/vendedor/productos
+/api/vendedor/pedidos
+/api/products
+/api/products/{id}
+/api/products/search
+/api/products/code/{code}
+/api/products/barcode/{barcode}
+/api/admin/stock
+/api/admin/productos
+/api/admin/importaciones
+/api/admin/importaciones/{id}
+/api/admin/documents
+/api/admin/dashboard
+/api/admin/dashboard/stats
+/api/admin/backup
+/api/admin/productos/cleanup

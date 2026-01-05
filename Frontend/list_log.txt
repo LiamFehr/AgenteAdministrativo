@@ -1,0 +1,6 @@
+agente-frontend@0.0.0 C:\Users\liamf\Proyectos\AgenteAdmin\Frontend
+ÔööÔöÇÔöÇ tailwindcss@4.1.18 invalid: "3.4.17" from the root project
+
+npm error code ELSPROBLEMS
+npm error invalid: tailwindcss@4.1.18 C:\Users\liamf\Proyectos\AgenteAdmin\Frontend\node_modules\tailwindcss
+npm error A complete log of this run can be found in: C:\Users\liamf\AppData\Local\npm-cache\_logs\2026-01-03T11_58_54_011Z-debug-0.log
